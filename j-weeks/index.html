@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#0f766e">
 <title>J weeks</title>
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1c2421;--mute:#66706c;--line:#e3e1da;--j:#0f766e;--jbg:#e0f2ee}
-@media (prefers-color-scheme:dark){:root{--bg:#121614;--card:#1b211f;--ink:#eef2f0;--mute:#9aa5a1;--line:#2c3431;--j:#4fd1bd;--jbg:#12352f}}
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c2421;--mute:#66706c;--line:#e3e1da;--j:#0f766e;--jbg:#e0f2ee;--jfill:#8fd3c5}
+@media (prefers-color-scheme:dark){:root{--bg:#121614;--card:#1b211f;--ink:#eef2f0;--mute:#9aa5a1;--line:#2c3431;--j:#4fd1bd;--jbg:#12352f;--jfill:#1f6f62}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:520px;margin:0 auto;padding:20px 16px calc(32px + env(safe-area-inset-bottom))}
@@ -29,6 +29,20 @@ h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mu
 .on .badge{background:var(--jbg);border-color:var(--j);color:var(--ink);font-weight:600}
 .row.now{outline:2px solid var(--j)}
 .row.past{opacity:.45}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:16px}
+.nav{display:flex;align-items:center;justify-content:space-between}
+.nav h3{margin:0;font-size:1.05rem}
+.nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font-size:1.5rem}
+.nav button:disabled{opacity:.25}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}
+.grid em{font-style:normal;font-size:.75rem;color:var(--mute)}
+.day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.full{background:var(--jfill);border-color:var(--j)}
+.in{background:linear-gradient(135deg,transparent 50%,var(--jfill) 50%);border-color:var(--j)}
+.out{background:linear-gradient(135deg,var(--jfill) 50%,transparent 50%);border-color:var(--j)}
+.today{outline:3px solid var(--ink);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.78rem;color:var(--mute)}
+.d{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid;vertical-align:-2px;margin-right:5px}
 footer{color:var(--mute);font-size:.82rem;margin-top:24px}
 </style>
 </head>
@@ -36,6 +50,11 @@ footer{color:var(--mute);font-size:.82rem;margin-top:24px}
 <main>
 <h1>J weeks</h1>
 <section class="hero" id="hero" aria-live="polite"></section>
+<section class="cal" aria-label="Monthly calendar">
+  <div class="nav"><button id="prev" aria-label="Previous month">‹</button><h3 id="mname"></h3><button id="next" aria-label="Next month">›</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="legend"><span><i class="d full"></i>With J</span><span><i class="d in"></i>J arrives 16:00</span><span><i class="d out"></i>J leaves 16:00</span></div>
+</section>
 <div class="tabs">
   <button id="bj" aria-pressed="true">J weeks</button>
   <button id="ba" aria-pressed="false">All weeks</button>
@@ -51,7 +70,10 @@ const utc = s => Date.parse(s.slice(0,10) + 'T00:00Z');
 const addDays = (s,n) => new Date(utc(s) + n*DAY).toISOString().slice(0,10) + s.slice(10);
 const seg = (start,end,j,tag) => ({start,end,j,tag});
 
-const list = [];
+const list = [
+  seg('2026-12-25T16:00','2027-01-01T16:00',true),
+  seg('2027-01-01T16:00','2027-01-08T16:00',false)
+];
 // Term time: alternating Friday-to-Friday weeks, starting with J on 8 Jan 2027.
 for (let i=0, s='2027-01-08T16:00'; s<'2027-06-25'; i++, s=addDays(s,7)) {
   const e = addDays(s,7), day = s.slice(0,10);
@@ -83,8 +105,32 @@ const endLabel = s => s.endsWith('00:00') ? 'end of ' + short(addDays(s,-1)) : s
 const startLabel = s => short(s) + (s.endsWith('00:00') ? '' : ' ' + s.slice(11));
 const until = (a,b) => { const d = (utc(b)-utc(a))/DAY; return d===0 ? 'today' : d===1 ? 'tomorrow' : `in ${d} days`; };
 
+const FIRST = '2026-12', LAST = '2027-09';
+const clamp = m => m<FIRST ? FIRST : m>LAST ? LAST : m;
+let shown = clamp(nowMalaga().slice(0,7));
+const shift = (m,n) => { const d = new Date(m+'-01T00:00Z'); d.setUTCMonth(d.getUTCMonth()+n); return d.toISOString().slice(0,7); };
+const jAt = t => list.some(x => x.j && x.start<=t && t<x.end);
+function calendar() {
+  const first = shown+'-01', today = nowMalaga().slice(0,10);
+  const lead = (new Date(utc(first)).getUTCDay()+6)%7; // Monday first
+  let html = ['Mo','Tu','We','Th','Fr','Sa','Su'].map(d => `<em>${d}</em>`).join('') + '<span></span>'.repeat(lead);
+  for (let d=first; d.startsWith(shown); d=addDays(d,1)) {
+    const a = jAt(d+'T00:00'), b = jAt(d+'T23:59');
+    const cls = a&&b ? 'full' : b ? 'in' : a ? 'out' : '';
+    const label = cls==='full' ? 'with J' : cls==='in' ? 'J arrives 16:00' : cls==='out' ? 'J leaves 16:00' : 'no J';
+    html += `<div class="day ${cls} ${d===today?'today':''}" aria-label="${short(d)}: ${label}">${+d.slice(8)}</div>`;
+  }
+  document.getElementById('grid').innerHTML = html;
+  document.getElementById('mname').textContent = fmt(first,{month:'long',year:'numeric'});
+  document.getElementById('prev').disabled = shown===FIRST;
+  document.getElementById('next').disabled = shown===LAST;
+}
+document.getElementById('prev').onclick = () => { shown = shift(shown,-1); calendar(); };
+document.getElementById('next').onclick = () => { shown = shift(shown,1); calendar(); };
+
 let onlyJ = true;
 function render() {
+  calendar();
   const now = nowMalaga();
   const cur = list.find(x => x.start<=now && now<x.end);
   const nextJ = list.find(x => x.j && x.start>now);
@@ -96,7 +142,7 @@ function render() {
     let end = cur.end; list.forEach(x => { if (x.j && x.start===end) end = x.end; });
     sub = `Until ${endLabel(end)} (${until(now,end.endsWith('00:00') ? addDays(end,-1) : end)})`;
   } else if (nextJ) {
-    title = cur ? 'J is not with us' : 'Starts soon';
+    title = 'J is not with us';
     sub = `J arrives ${startLabel(nextJ.start)} (${until(now,nextJ.start)})`;
   } else if (cur) { title = 'J is not with us'; sub = 'No more J weeks before school starts.'; }
   else { title = 'Schedule finished'; sub = 'School has started.'; }
@@ -104,7 +150,7 @@ function render() {
   hero.innerHTML = `<strong>${title}</strong><span>${sub}</span>`;
 
   let html = '', month = '';
-  list.filter(x => !onlyJ || x.j).forEach(x => {
+  list.filter(x => x.end>now && (!onlyJ || x.j)).forEach(x => {
     const m = fmt(x.start,{month:'long',year:'numeric'});
     if (m!==month) { html += `<h2>${m}</h2>`; month = m; }
     const cls = [x.j?'on':'', x===cur?'now':'', x.end<=now?'past':''].join(' ');
