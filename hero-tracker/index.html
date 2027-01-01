@@ -10,71 +10,81 @@
 <style>
 :root{color-scheme:dark;--bg:#14161c;--card:#1e212b;--line:#343947;--ink:#f2f3f7;--mute:#a2a8b8;--hurt:#ff7b72;--heal:#5fd38d}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:860px;margin:0 auto;padding:12px 12px calc(28px + env(safe-area-inset-bottom))}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
-h1{font-size:1.2rem;margin:0;flex:1 0 100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:#272b37;min-height:44px}
-button{cursor:pointer;padding:0 14px;touch-action:manipulation;user-select:none}
+button{cursor:pointer;padding:0 14px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button:active{filter:brightness(1.4)}
 button:disabled{opacity:.4}
-button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
-.count{display:flex;gap:4px;margin-right:auto}
-.count button{min-width:44px;padding:0}
-#players{display:grid;gap:12px}
-@media(min-width:620px){#players{grid-template-columns:1fr 1fr}}
-.p{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:12px}
-.p.out{opacity:.6}
-.name{width:100%;font-size:1.15rem;font-weight:700;padding:0 10px}
-.life{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:8px;margin:10px 0 8px}
-.life button{height:72px;font-size:2rem}
-.total{text-align:center;font-size:4.2rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.sub{text-align:center;color:var(--mute);font-size:.85rem;min-height:1.2em}
-.delta{font-weight:700;margin-left:6px}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.minus{color:var(--hurt)}.plus{color:var(--heal)}
-details{margin-top:10px}
-summary{cursor:pointer;color:var(--mute);min-height:32px;display:flex;align-items:center;gap:6px}
-summary::before{content:"▸"}
-details[open] summary::before{content:"▾"}
-.setup{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+button[aria-pressed="true"],.go{background:var(--ink);color:var(--bg);font-weight:700}
+
+/* Setup screen: scrolls */
+#setup{max-width:560px;margin:0 auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+h1{font-size:1.2rem;margin:0 0 10px}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:10px;margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 label{display:grid;gap:3px;font-size:.8rem;color:var(--mute);min-width:0}
 select,input{width:100%;font-size:1rem;color:var(--ink);padding:0 8px}
 .wide{grid-column:1/-1}
-footer{color:var(--mute);font-size:.8rem;margin-top:16px}
+.actions{display:grid;gap:8px}
+.actions button{min-height:52px}
+footer{color:var(--mute);font-size:.8rem;margin-top:14px}
+
+/* Game screen: exactly one screen, never scrolls */
+#game{position:fixed;inset:0;display:flex;flex-direction:column;gap:6px;overflow:hidden;
+ padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav button{min-height:38px}
+#board{flex:1;min-height:0;display:grid;gap:6px;grid-template:repeat(var(--n),minmax(0,1fr))/minmax(0,1fr)}
+#board[data-n="4"]{grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr))}
+@media(orientation:landscape){
+ #board[data-n="2"]{grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr))}
+ #board[data-n="3"]{grid-template:minmax(0,1fr)/repeat(3,minmax(0,1fr))}
+}
+.p{container-type:size;min-width:0;min-height:0;overflow:hidden;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:4px;display:flex;flex-direction:column;gap:4px}
+.p.out{opacity:.6}
+.who{text-align:center;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad{flex:1;min-height:0;display:grid;gap:4px;grid-template:repeat(3,minmax(0,1fr))/minmax(40px,1fr) minmax(0,1.7fr) minmax(40px,1fr)}
+.pad button{min-height:0;min-width:0;padding:0;font-size:clamp(.9rem,min(9cqw,11cqh),1.8rem);font-weight:700}
+.mid{grid-column:2;grid-row:1/-1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;text-align:center}
+.total{font-size:min(23cqw,45cqh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.sub{color:var(--mute);font-size:.75rem}
+.delta{font-weight:700;font-size:1.1rem;min-height:1.4em}
+.minus{grid-column:1;color:var(--hurt)}.plus{grid-column:3;color:var(--heal)}
 </style>
 </head>
 <body>
-<main>
-<header>
+<main id="setup">
   <h1>Hero Points Tracker</h1>
   <div class="count" role="group" aria-label="Number of players"></div>
-  <button id="undo">Undo</button>
-  <button id="new">New game</button>
-</header>
-<div id="players"></div>
-<footer>Starting life = class value + race modifier (50 with no class). You can type a different starting life if your cards say otherwise. The game is saved on this device.</footer>
+  <div id="players"></div>
+  <div class="actions">
+    <button id="start" class="go">Start game</button>
+    <button id="back">Back to current game</button>
+  </div>
+  <footer>Starting life = class value + race modifier (50 with no class). You can type a different starting life if your cards say otherwise. The game is saved on this device.</footer>
 </main>
+<div id="game" hidden>
+  <nav><button id="edit">Setup</button><button id="undo">Undo</button><button id="new">Reset</button></nav>
+  <div id="board"></div>
+</div>
+<template id="cardTpl">
+<section class="card">
+  <label class="wide">Name<input class="name" maxlength="20" autocomplete="off"></label>
+  <label>Race<select class="race"></select></label>
+  <label>Class<select class="cls"></select></label>
+  <label class="wide">Starting life<input class="start" type="number" inputmode="numeric" min="1" max="999"></label>
+</section>
+</template>
 <template id="tpl">
 <section class="p">
-  <input class="name" maxlength="20" autocomplete="off" aria-label="Player name">
-  <div class="life">
-    <button class="minus" data-d="-1" aria-label="Lose 1">−</button>
-    <div><div class="total" aria-live="polite"></div><div class="sub"><span class="info"></span><span class="delta"></span></div></div>
-    <button class="plus" data-d="1" aria-label="Gain 1">+</button>
+  <div class="who"></div>
+  <div class="pad">
+    <button class="minus" data-d="-1">−1</button><button class="plus" data-d="1">+1</button>
+    <button class="minus" data-d="-5">−5</button><button class="plus" data-d="5">+5</button>
+    <button class="minus" data-d="-10">−10</button><button class="plus" data-d="10">+10</button>
+    <div class="mid"><div class="total" aria-live="polite"></div><div class="sub"></div><div class="delta"></div></div>
   </div>
-  <div class="quick">
-    <button class="minus" data-d="-10">−10</button><button class="minus" data-d="-5">−5</button>
-    <button class="plus" data-d="5">+5</button><button class="plus" data-d="10">+10</button>
-  </div>
-  <details>
-    <summary>Race &amp; class</summary>
-    <div class="setup">
-      <label>Race<select class="race"></select></label>
-      <label>Class<select class="cls"></select></label>
-      <label class="wide">Starting life<input class="start" type="number" inputmode="numeric" min="1" max="999"></label>
-    </div>
-  </details>
 </section>
 </template>
 <script>
@@ -84,74 +94,98 @@ const COLORS=["#e5534b","#4c8dff","#3fb46b","#e0a82e"];
 const KEY="hero-tracker-v1";
 const $=(s,el=document)=>el.querySelector(s);
 const auto=p=>CLASSES[p.cls]+RACES[p.race];
-const fresh=i=>({name:"",race:"Human",cls:"No class",start:50,life:50,open:true,i});
-let state={count:2,players:[0,1,2,3].map(fresh)}, history=[];
+const fresh=()=>({name:"",race:"Human",cls:"No class",start:50,life:50});
+let state={count:2,playing:false,players:[0,1,2,3].map(fresh)}, history=[];
 try{
   const s=JSON.parse(localStorage.getItem(KEY));
   if(s&&s.players.length===4&&s.players.every(p=>p.cls in CLASSES&&p.race in RACES))state=s;
 }catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
-const remember=()=>{history.push(JSON.stringify(state));if(history.length>200)history.shift();$("#undo").disabled=false};
-const views=[];
+const remember=()=>{history.push(JSON.stringify(state));if(history.length>200)history.shift()};
+let editing=!state.playing;
+const active=()=>state.players.slice(0,state.count);
 
-function build(){
-  const root=$("#players");root.textContent="";views.length=0;
-  state.players.slice(0,state.count).forEach((p,i)=>{
-    const el=$("#tpl").content.firstElementChild.cloneNode(true);
+function buildSetup(){
+  const root=$("#players");root.textContent="";
+  active().forEach((p,i)=>{
+    const el=$("#cardTpl").content.firstElementChild.cloneNode(true);
     el.style.setProperty("--c",COLORS[i]);
-    const name=$(".name",el),race=$(".race",el),cls=$(".cls",el),start=$(".start",el),det=$("details",el);
+    const name=$(".name",el),race=$(".race",el),cls=$(".cls",el),start=$(".start",el);
     name.placeholder="Player "+(i+1);name.value=p.name;
     for(const [k,v] of Object.entries(RACES))race.add(new Option(k+(v?` (${v>0?"+":""}${v})`:""),k));
     for(const [k,v] of Object.entries(CLASSES))cls.add(new Option(`${k} (${v})`,k));
-    race.value=p.race;cls.value=p.cls;det.open=p.open;
-    let timer,sum=0;
-    const view={draw(){
-      $(".total",el).textContent=p.life;
-      $(".info",el).textContent=p.life<=0?"Defeated":`${p.race} · ${p.cls} · start ${p.start}`;
-      el.classList.toggle("out",p.life<=0);
-      start.value=p.start;
-    }};
+    race.value=p.race;cls.value=p.cls;start.value=p.start;
     // Damage already taken is kept when the starting life changes mid-game.
-    const setStart=v=>{p.life=Math.max(0,p.life+v-p.start);p.start=v};
+    const setStart=v=>{p.life=Math.max(0,p.life+v-p.start);p.start=v;start.value=v;history=[]};
     name.oninput=()=>{p.name=name.value;save()};
-    race.onchange=cls.onchange=()=>{remember();p.race=race.value;p.cls=cls.value;setStart(auto(p));view.draw();save()};
+    race.onchange=cls.onchange=()=>{p.race=race.value;p.cls=cls.value;setStart(auto(p));save()};
     start.onchange=()=>{
       const v=Math.round(Number(start.value));
-      if(v>=1&&v<=999){remember();setStart(v)}
-      view.draw();save();
+      if(v>=1&&v<=999)setStart(v);else start.value=p.start;
+      save();
     };
-    det.ontoggle=()=>{p.open=det.open;save()};
+    root.append(el);
+  });
+  document.querySelectorAll(".count button").forEach(b=>b.setAttribute("aria-pressed",Number(b.textContent)===state.count));
+  $("#back").hidden=!state.playing;
+}
+
+function buildBoard(){
+  const root=$("#board");root.textContent="";
+  root.dataset.n=state.count;root.style.setProperty("--n",state.count);
+  active().forEach((p,i)=>{
+    const el=$("#tpl").content.firstElementChild.cloneNode(true);
+    el.style.setProperty("--c",COLORS[i]);
+    $(".who",el).textContent=p.name||"Player "+(i+1);
+    let timer,sum=0;
+    const draw=()=>{
+      $(".total",el).textContent=p.life;
+      $(".sub",el).textContent=p.life<=0?"Defeated":[p.race,p.cls].filter(v=>v!=="No class").join(" · ");
+      el.classList.toggle("out",p.life<=0);
+    };
     el.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{
       const next=Math.max(0,p.life+Number(b.dataset.d));
       if(next===p.life)return;
-      remember();sum+=next-p.life;p.life=next;view.draw();save();
+      remember();sum+=next-p.life;p.life=next;draw();save();$("#undo").disabled=false;
       const d=$(".delta",el);
       d.textContent=(sum>0?"+":"")+sum;d.style.color=sum<0?"var(--hurt)":"var(--heal)";
       clearTimeout(timer);timer=setTimeout(()=>{sum=0;d.textContent=""},2000);
     });
-    view.draw();views.push(view);root.append(el);
+    draw();root.append(el);
   });
-  document.querySelectorAll(".count button").forEach(b=>b.setAttribute("aria-pressed",Number(b.textContent)===state.count));
   $("#undo").disabled=!history.length;
 }
+
+function show(){
+  $("#setup").hidden=!editing;$("#game").hidden=editing;
+  editing?buildSetup():buildBoard();
+  window.scrollTo(0,0);
+}
+const reset=()=>active().forEach(p=>p.life=p.start);
 
 for(let n=1;n<=4;n++){
   const b=document.createElement("button");
   b.textContent=n;b.setAttribute("aria-label",n+" players");
-  b.onclick=()=>{if(n===state.count)return;remember();state.count=n;save();build()};
+  b.onclick=()=>{state.count=n;history=[];save();buildSetup()};
   $(".count").append(b);
 }
-$("#undo").onclick=()=>{if(history.length){state=JSON.parse(history.pop());save();build()}};
+$("#start").onclick=()=>{
+  if(state.playing&&!confirm("Start a new game? Current life totals will be reset."))return;
+  reset();history=[];state.playing=true;editing=false;save();show();
+};
+$("#back").onclick=()=>{editing=false;show()};
+$("#edit").onclick=()=>{editing=true;show()};
+$("#undo").onclick=()=>{if(history.length){state=JSON.parse(history.pop());save();buildBoard()}};
 $("#new").onclick=()=>{
-  if(!confirm("Start a new game? Life totals go back to starting values. Names, races and classes stay."))return;
-  remember();state.players.forEach(p=>{p.life=p.start;p.open=false});save();build();
+  if(!confirm("Reset all life totals to their starting values?"))return;
+  remember();reset();save();buildBoard();
 };
 
 // Keep the screen on during a game, where the browser allows it.
 const awake=()=>navigator.wakeLock?.request("screen").catch(()=>{});
 document.addEventListener("click",awake,{once:true});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")awake()});
-build();
+show();
 </script>
 </body>
 </html>
