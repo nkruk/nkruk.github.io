@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f766e">
-<title>J weeks</title>
+<title>B weeks</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="J weeks">
+<meta name="apple-mobile-web-app-title" content="B weeks">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--ink:#1c2421;--mute:#66706c;--line:#e3e1da;--j:#0f766e;--jbg:#e0f2ee;--jfill:#8fd3c5}
 @media (prefers-color-scheme:dark){:root{--bg:#121614;--card:#1b211f;--ink:#eef2f0;--mute:#9aa5a1;--line:#2c3431;--j:#4fd1bd;--jbg:#12352f;--jfill:#1f6f62}}
@@ -54,15 +54,15 @@ footer{color:var(--mute);font-size:.82rem;margin-top:24px}
 </head>
 <body>
 <main>
-<h1>J weeks</h1>
+<h1>B weeks</h1>
 <section class="hero" id="hero" aria-live="polite"></section>
 <section class="cal" aria-label="Monthly calendar">
   <div class="nav"><button id="prev" aria-label="Previous month">‹</button><h3 id="mname"></h3><button id="next" aria-label="Next month">›</button></div>
   <div class="grid" id="grid"></div>
-  <div class="legend"><span><i class="d full"></i>With J</span><span><i class="d in"></i>J arrives 16:00</span><span><i class="d out"></i>J leaves 16:00</span></div>
+  <div class="legend"><span><i class="d full"></i>With B</span><span><i class="d in"></i>B arrives 16:00</span><span><i class="d out"></i>B leaves 16:00</span></div>
 </section>
 <div class="tabs">
-  <button id="bj" aria-pressed="true">J weeks</button>
+  <button id="bj" aria-pressed="true">B weeks</button>
   <button id="ba" aria-pressed="false">All weeks</button>
 </div>
 <div id="list"></div>
@@ -80,7 +80,7 @@ const list = [
   seg('2026-12-25T16:00','2027-01-01T16:00',true),
   seg('2027-01-01T16:00','2027-01-08T16:00',false)
 ];
-// Term time: alternating Friday-to-Friday weeks, starting with J on 8 Jan 2027.
+// Term time: alternating Friday-to-Friday weeks, starting with B on 8 Jan 2027.
 for (let i=0, s='2027-01-08T16:00'; s<'2027-06-25'; i++, s=addDays(s,7)) {
   const e = addDays(s,7), day = s.slice(0,10);
   if (day==='2027-02-19') list.push(seg(s,e,false,'Semana Blanca'));
@@ -88,7 +88,7 @@ for (let i=0, s='2027-01-08T16:00'; s<'2027-06-25'; i++, s=addDays(s,7)) {
   else if (day==='2027-03-26') list.push(seg('2027-03-29T00:00',e,false));
   else list.push(seg(s,e,i%2===0));
 }
-// Summer: two-week blocks, starting with J.
+// Summer: two-week blocks, starting with B.
 list.push(
   seg('2027-06-25T16:00','2027-07-09T16:00',true,'Summer'),
   seg('2027-07-09T16:00','2027-07-23T16:00',false,'Summer'),
@@ -123,7 +123,7 @@ function calendar() {
   for (let d=first; d.startsWith(shown); d=addDays(d,1)) {
     const a = jAt(d+'T00:00'), b = jAt(d+'T23:59');
     const cls = a&&b ? 'full' : b ? 'in' : a ? 'out' : '';
-    const label = cls==='full' ? 'with J' : cls==='in' ? 'J arrives 16:00' : cls==='out' ? 'J leaves 16:00' : 'no J';
+    const label = cls==='full' ? 'with B' : cls==='in' ? 'B arrives 16:00' : cls==='out' ? 'B leaves 16:00' : 'no B';
     html += `<div class="day ${cls} ${d===today?'today':''}" aria-label="${short(d)}: ${label}">${+d.slice(8)}</div>`;
   }
   document.getElementById('grid').innerHTML = html;
@@ -143,14 +143,14 @@ function render() {
   const hero = document.getElementById('hero');
   let title, sub, on = false;
   if (cur && cur.j) {
-    on = true; title = 'J is with us';
-    // Join back-to-back J periods when working out when it ends.
+    on = true; title = 'B is with us';
+    // Join back-to-back B periods when working out when it ends.
     let end = cur.end; list.forEach(x => { if (x.j && x.start===end) end = x.end; });
     sub = `Until ${endLabel(end)} (${until(now,end.endsWith('00:00') ? addDays(end,-1) : end)})`;
   } else if (nextJ) {
-    title = 'J is not with us';
-    sub = `J arrives ${startLabel(nextJ.start)} (${until(now,nextJ.start)})`;
-  } else if (cur) { title = 'J is not with us'; sub = 'No more J weeks before school starts.'; }
+    title = 'B is not with us';
+    sub = `B arrives ${startLabel(nextJ.start)} (${until(now,nextJ.start)})`;
+  } else if (cur) { title = 'B is not with us'; sub = 'No more B weeks before school starts.'; }
   else { title = 'Schedule finished'; sub = 'School has started.'; }
   hero.className = 'hero' + (on ? ' on' : '');
   hero.innerHTML = `<strong>${title}</strong><span>${sub}</span>`;
@@ -162,7 +162,7 @@ function render() {
     const cls = [x.j?'on':'', x===cur?'now':'', x.end<=now?'past':''].join(' ');
     html += `<div class="row ${cls}"><div><b>${short(x.start)} → ${short(x.end.endsWith('00:00') ? addDays(x.end,-1) : x.end)}</b>
       <small>${x.tag ? x.tag + ' · ' : ''}${startLabel(x.start)} to ${endLabel(x.end)}</small></div>
-      <span class="badge">${x.j ? 'With J' : 'No J'}</span></div>`;
+      <span class="badge">${x.j ? 'With B' : 'No B'}</span></div>`;
   });
   document.getElementById('list').innerHTML = html;
 }
