@@ -1,5 +1,5 @@
 // Network first, so updates arrive; the saved copy is used when offline.
-const CACHE="j-weeks-v1";
+const CACHE="b-weeks-v1";
 const FILES=["./","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));

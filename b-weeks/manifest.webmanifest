@@ -1,9 +1,9 @@
 {
   "name": "B weeks",
   "short_name": "B weeks",
-  "id": "/j-weeks/",
-  "start_url": "/j-weeks/",
-  "scope": "/j-weeks/",
+  "id": "/b-weeks/",
+  "start_url": "/b-weeks/",
+  "scope": "/b-weeks/",
   "display": "standalone",
   "background_color": "#0f766e",
   "theme_color": "#0f766e",
