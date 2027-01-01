@@ -6,12 +6,18 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f766e">
 <title>J weeks</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J weeks">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--ink:#1c2421;--mute:#66706c;--line:#e3e1da;--j:#0f766e;--jbg:#e0f2ee;--jfill:#8fd3c5}
 @media (prefers-color-scheme:dark){:root{--bg:#121614;--card:#1b211f;--ink:#eef2f0;--mute:#9aa5a1;--line:#2c3431;--j:#4fd1bd;--jbg:#12352f;--jfill:#1f6f62}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:520px;margin:0 auto;padding:20px 16px calc(32px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
 h1{font-size:1.5rem;margin:0 0 12px}
 .hero{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
 .hero.on{background:var(--jbg);border-color:var(--j)}
@@ -169,6 +175,7 @@ for (const [id,v] of [['bj',true],['ba',false]]) document.getElementById(id).onc
 render();
 setInterval(render, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+navigator.serviceWorker?.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
